@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Offer Review">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F1F4F3" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0E1614" media="(prefers-color-scheme:dark)">
+<title>Kidney Offer Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F4F3; --card:#FBFCFC; --hover:#F5F8F7;
+  --ink:#141F1D; --ink-2:#3A4A47; --muted:#6E7C79;
+  --rail:#C6D0CD; --rail-soft:#DDE4E2; --rail-strong:#A9B7B4;
+  --placeholder:#9AA7A4; --field-focus:#FFFFFF;
+  --signal:#0D6B60; --signal-tint:#E2EFEC; --on-signal:#FFFFFF;
+  --open:#95571A; --open-tint:#F6EDE0; --open-text:#5C4113;
+  --stop:#96231D; --stop-tint:#F7E6E4; --stop-text:#6B1914;
+  --ghost:#A6B2AF; --ghost-line:#BEC9C6;
+  color-scheme:light;
+}
+
+/* Follows the Mac's system appearance. The header button overrides it for the session. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+  --paper:#0E1614; --card:#161F1D; --hover:#1C2725;
+  --ink:#E3EAE8; --ink-2:#B1BFBB; --muted:#7B8A86;
+  --rail:#2E3D3A; --rail-soft:#222F2C; --rail-strong:#445551;
+  --placeholder:#5E6D69; --field-focus:#1B2624;
+  --signal:#54C4B2; --signal-tint:#123029; --on-signal:#0E1614;
+  --open:#DCA463; --open-tint:#332512; --open-text:#EACB9E;
+  --stop:#EB7C71; --stop-tint:#3A1B18; --stop-text:#F3B3AC;
+  --ghost:#7E8D89; --ghost-line:#4A5A56;
+  color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1614; --card:#161F1D; --hover:#1C2725;
+  --ink:#E3EAE8; --ink-2:#B1BFBB; --muted:#7B8A86;
+  --rail:#2E3D3A; --rail-soft:#222F2C; --rail-strong:#445551;
+  --placeholder:#5E6D69; --field-focus:#1B2624;
+  --signal:#54C4B2; --signal-tint:#123029; --on-signal:#0E1614;
+  --open:#DCA463; --open-tint:#332512; --open-text:#EACB9E;
+  --stop:#EB7C71; --stop-tint:#3A1B18; --stop-text:#F3B3AC;
+  --ghost:#7E8D89; --ghost-line:#4A5A56;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);
+  font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;}
+
+/* masthead */
+.masthead{border-bottom:1px solid var(--rail);background:var(--card);
+  padding:11px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:40;}
+.mark{font-weight:700;font-size:15px;letter-spacing:-.01em;}
+.mark span{color:var(--signal);}
+.privacy{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+  border:1px solid var(--rail);border-radius:2px;padding:3px 7px;white-space:nowrap;}
+.spacer{flex:1;}
+.ver{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;}
+.printver{display:none;}
+
+/* clock */
+.clock{display:flex;align-items:center;gap:9px;}
+.clock-face{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--muted);min-width:66px;}
+.clock[data-state="run"] .clock-face{color:var(--signal);}
+.clock[data-state="warn"] .clock-face{color:var(--open);}
+.clock[data-state="over"] .clock-face{color:var(--stop);}
+.clock-lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--muted);
+  line-height:1.25;max-width:78px;}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;}
+.capture{border-right:1px solid var(--rail);min-width:0;padding-bottom:80px;}
+.output{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;
+  min-width:0;padding:18px;background:var(--paper);}
+
+/* sections */
+.sec{border-bottom:1px solid var(--rail-soft);background:var(--card);}
+.sec-head{width:100%;text-align:left;background:none;border:0;
+  border-left:3px solid var(--rail);padding:12px 18px 12px 15px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  font-family:inherit;color:inherit;transition:border-color .15s,background .15s;}
+.sec-head:hover{background:var(--hover);}
+.sec[data-open="true"] .sec-head{border-left-color:var(--signal);}
+.sec[data-gate="true"] .sec-head{border-left-color:var(--stop);}
+.sec-n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);font-weight:500;}
+.sec-titles{flex:1;min-width:0;}
+.sec-t{font-weight:600;font-size:14.5px;letter-spacing:-.005em;display:block;}
+.sec-epic{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
+  margin-top:2px;display:block;}
+.tick{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
+  border:1px solid var(--rail);border-radius:2px;padding:2px 6px;white-space:nowrap;background:var(--paper);}
+.tick[data-full="true"]{color:var(--signal);border-color:var(--signal);background:var(--signal-tint);}
+.chev{color:var(--muted);font-size:11px;transition:transform .18s;flex:0 0 auto;}
+.sec[data-open="true"] .chev{transform:rotate(90deg);}
+.sec-body{display:none;padding:2px 18px 20px 18px;}
+.sec[data-open="true"] .sec-body{display:block;}
+.sec-hint{color:var(--muted);font-size:12px;border-left:2px solid var(--rail-soft);
+  padding-left:10px;margin:0 0 15px;max-width:64ch;}
+.sec-hint b{color:var(--ink-2);font-weight:600;}
+
+/* fields */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px 14px;}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0;grid-column:span var(--w,12);}
+.f label{font-size:10.5px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-2);}
+.f input,.f select,.f textarea{font-family:'IBM Plex Mono',monospace;font-size:13px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--rail);
+  border-radius:2px;padding:7px 9px;width:100%;font-variant-numeric:tabular-nums;}
+.f textarea{resize:vertical;min-height:54px;line-height:1.5;}
+.f input::placeholder,.f textarea::placeholder{color:var(--placeholder);}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--signal);
+  outline-offset:-1px;background:var(--field-focus);}
+.f input:not(:placeholder-shown),.f textarea:not(:placeholder-shown){background:var(--field-focus);border-color:var(--rail-strong);}
+.f select{cursor:pointer;}
+.f select[data-bad="true"]{border-color:var(--stop);background:var(--stop-tint);color:var(--stop);font-weight:600;}
+
+/* checkbox banks */
+.bank{grid-column:span 12;border:1px solid var(--rail-soft);border-radius:2px;padding:11px 13px;background:var(--paper);}
+.bank-t{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-2);margin-bottom:9px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{position:relative;}
+.chip input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+.chip span{display:block;font-family:'IBM Plex Mono',monospace;font-size:12px;
+  border:1px solid var(--rail);border-radius:2px;padding:5px 10px;
+  background:var(--card);color:var(--ink-2);transition:all .12s;user-select:none;}
+.chip input:checked + span{background:var(--signal);border-color:var(--signal);color:var(--on-signal);}
+.chip input:focus-visible + span{outline:2px solid var(--signal);outline-offset:2px;}
+
+/* computed readout */
+.calc{grid-column:span 12;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  color:var(--signal);background:var(--signal-tint);border-radius:2px;padding:8px 11px;}
+
+/* output */
+.o-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin-bottom:9px;flex-wrap:wrap;}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);}
+.o-meta{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);}
+.stopbar{border:1px solid var(--stop);border-left:4px solid var(--stop);background:var(--stop-tint);
+  border-radius:2px;padding:13px 15px;margin-bottom:13px;}
+.stopbar .eyebrow{color:var(--stop);}
+.stopbar ul{margin:7px 0 0;padding-left:17px;}
+.stopbar li{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--stop-text);
+  margin-bottom:3px;font-weight:500;}
+.script{background:var(--card);border:1px solid var(--rail);border-top:3px solid var(--signal);
+  border-radius:2px;padding:20px 22px;font-family:'Newsreader',Georgia,serif;
+  font-size:17px;line-height:1.6;color:var(--ink);}
+.script p{margin:0 0 12px;}
+.script p:last-child{margin-bottom:0;}
+.script .v{font-weight:500;}
+.script .g{color:var(--ghost);font-style:italic;border-bottom:1px dotted var(--ghost-line);}
+.script .lbl{display:block;font-family:'Archivo',sans-serif;font-size:9.5px;font-weight:700;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.script .blk{border-left:2px solid var(--rail-soft);padding-left:13px;margin-bottom:14px;}
+.script .blk:last-child{margin-bottom:0;}
+.empty-state{color:var(--muted);font-family:'Archivo',sans-serif;font-size:13px;}
+
+.o-actions{display:flex;gap:8px;margin:13px 0 8px;flex-wrap:wrap;align-items:center;}
+.btn{font-family:'Archivo',sans-serif;font-size:12px;font-weight:600;letter-spacing:.03em;
+  padding:8px 14px;border-radius:2px;border:1px solid var(--ink);background:var(--ink);
+  color:var(--paper);cursor:pointer;transition:opacity .15s;}
+.btn:hover{opacity:.85;}
+.btn:focus-visible{outline:2px solid var(--signal);outline-offset:2px;}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--rail);}
+.btn.ghost:hover{border-color:var(--ink-2);opacity:1;}
+.toggle{display:flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;
+  font-size:11px;color:var(--muted);cursor:pointer;margin:4px 0 18px;}
+.toggle input{accent-color:var(--signal);cursor:pointer;}
+
+.open-panel{border:1px solid var(--rail);border-left:3px solid var(--open);
+  background:var(--open-tint);border-radius:2px;padding:13px 15px;}
+.open-panel .eyebrow{color:var(--open);}
+.open-panel ul{margin:7px 0 0;padding-left:17px;}
+.open-panel li{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--open-text);
+  margin-bottom:4px;line-height:1.4;}
+.open-panel .clear{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--signal);margin-top:5px;}
+
+/* phone triage scope + copy checkpoint */
+.scopebar{display:none;align-items:center;gap:11px;flex-wrap:wrap;
+  padding:15px 13px;background:var(--card);border-top:1px solid var(--rail-soft);}
+.scopetext{flex:1;min-width:150px;font-family:'IBM Plex Mono',monospace;
+  font-size:11.5px;color:var(--muted);line-height:1.4;}
+.checkbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border:1px solid var(--open);border-left:3px solid var(--open);
+  background:var(--open-tint);border-radius:2px;padding:12px 14px;margin-bottom:13px;}
+.checkbar > div{flex:1;min-width:170px;}
+.checkbar p{margin:3px 0 0;font-family:'IBM Plex Mono',monospace;font-size:11.5px;
+  color:var(--open-text);line-height:1.45;}
+.checkbar .eyebrow{color:var(--open);}
+.navdot[data-kind="copy"]{background:var(--open);}
+
+/* thumb-reachable view switch, phones only */
+.mobilenav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;
+  grid-template-columns:1fr 1fr;background:var(--card);
+  border-top:1px solid var(--rail);padding-bottom:env(safe-area-inset-bottom);}
+.mobilenav button{appearance:none;background:none;border:0;border-top:2px solid transparent;
+  font-family:'Archivo',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);padding:13px 6px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;}
+body[data-view="capture"] .mobilenav [data-view="capture"],
+body[data-view="output"] .mobilenav [data-view="output"]{color:var(--signal);border-top-color:var(--signal);}
+.navbadge{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;
+  background:var(--rail-soft);color:var(--ink-2);border-radius:9px;padding:2px 7px;}
+.navdot{width:8px;height:8px;border-radius:50%;background:var(--stop);display:none;}
+.navdot[data-on="true"]{display:block;}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;padding-bottom:62px;}
+  .capture{border-right:0;padding-bottom:22px;}
+  .output{position:static;height:auto;padding:15px 13px 22px;}
+  .masthead{padding:9px 13px;gap:9px;}
+  .mark{font-size:14px;}
+  .privacy,.clock-lbl,#expandAll{display:none;}
+  .clock-face{font-size:17px;min-width:54px;}
+  .sec-head{padding:13px 13px 13px 11px;min-height:56px;}
+  .sec-body{padding:2px 13px 18px;}
+  .grid > .f{grid-column:span var(--mw,12);}
+  /* 16px stops iOS from zooming the page on field focus */
+  .f input,.f select,.f textarea{font-size:16px;padding:10px 11px;}
+  .f label{font-size:10px;}
+  .chip span{font-size:14px;padding:10px 13px;}
+  .btn{padding:10px 14px;}
+  .script{padding:17px 16px;font-size:17px;}
+  body[data-view="capture"] .output{display:none;}
+  body[data-view="output"] .capture{display:none;}
+  .mobilenav{display:grid;}
+  body[data-scope="triage"] .sec:not([data-triage="true"]){display:none;}
+  .scopebar{display:flex;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+@media print{
+  :root,:root[data-theme="dark"]{
+  --paper:#F1F4F3; --card:#FBFCFC; --hover:#F5F8F7;
+  --ink:#141F1D; --ink-2:#3A4A47; --muted:#6E7C79;
+  --rail:#C6D0CD; --rail-soft:#DDE4E2; --rail-strong:#A9B7B4;
+  --placeholder:#9AA7A4; --field-focus:#FFFFFF;
+  --signal:#0D6B60; --signal-tint:#E2EFEC; --on-signal:#FFFFFF;
+  --open:#95571A; --open-tint:#F6EDE0; --open-text:#5C4113;
+  --stop:#96231D; --stop-tint:#F7E6E4; --stop-text:#6B1914;
+  --ghost:#A6B2AF; --ghost-line:#BEC9C6;
+  color-scheme:light;
+  }
+  body{background:#fff;}
+  .masthead,.capture,.o-actions,.toggle,.mobilenav,.checkbar,.scopebar{display:none !important;}
+  .output{display:block !important;}
+  .shell{display:block;}
+  .output{position:static;height:auto;padding:0;background:#fff;overflow:visible;}
+  .script{border:0;padding:0;font-size:12pt;}
+  .printver{display:block;font-family:monospace;font-size:8pt;color:#666;margin-top:18px;}
+  .stopbar,.open-panel{border:1px solid #999;background:#fff;margin-top:14px;}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mark">Kidney offer review <span>/</span> UCSF</div>
+  <div class="ver" title="Replace the master copy and bump this number when you change anything">v1.0 &middot; Jul 2026</div>
+  <div class="privacy">nothing saved &middot; nothing transmitted</div>
+  <div class="spacer"></div>
+  <div class="clock" id="clock" data-state="idle">
+    <div class="clock-face" id="clockFace">60:00</div>
+    <div class="clock-lbl">to surgeon contact</div>
+    <button class="btn ghost" id="clockBtn" type="button">Start</button>
+  </div>
+  <button class="btn ghost" id="themeBtn" type="button">Dark</button>
+  <button class="btn ghost" id="expandAll" type="button">Expand all</button>
+  <button class="btn ghost" id="resetAll" type="button">Clear</button>
+</header>
+
+<div class="shell">
+  <main class="capture" id="capture"></main>
+  <aside class="output">
+    <div class="o-head">
+      <div class="eyebrow">Handoff script</div>
+      <div class="o-meta" id="fillMeta">0 captured</div>
+    </div>
+    <div id="stopZone"></div>
+    <div id="checkpoint"></div>
+    <div class="script" id="script"></div>
+    <div class="o-actions">
+      <button class="btn" id="copyBtn" type="button">Copy script</button>
+      <button class="btn ghost" id="printBtn" type="button">Print</button>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="idToggle"> include patient identifiers when copying
+    </label>
+    <div class="printver">Kidney offer review v1.0 &middot; Jul 2026</div>
+    <div class="open-panel">
+      <div class="eyebrow">Open items</div>
+      <div id="openList"></div>
+    </div>
+  </aside>
+</div>
+
+<nav class="mobilenav">
+  <button type="button" data-view="capture">Review <span class="navbadge" id="navBadge">0</span></button>
+  <button type="button" data-view="output">Script <span class="navdot" id="navDot"></span></button>
+</nav>
+
+<script>
+/* =====================================================================
+   Capture order follows the CASF SOP and the Epic paths from your
+   spreadsheet. Each section is one place in the chart, visited once.
+   ===================================================================== */
+const SECTIONS = [
+{
+  n:'00', t:'Stop check', gate:true, triage:true,
+  epic:'Tasks tab + Checklist tab (right-side arrow) › Transplant tab',
+  hint:'Before anything else. A <b>Do Not Offer Organs</b> alert ends the review. Not-ready status does not — a non-ready patient may still be transplanted, so note it and keep going.',
+  fields:[
+    {id:'doNotOffer', l:'"Do Not Offer Organs" alert', w:4, type:'select', opts:['','absent','PRESENT'], bad:['PRESENT']},
+    {id:'financial', l:'Financial clearance', w:4, type:'select', opts:['','cleared','unclear — see protocol','not cleared'], bad:['not cleared']},
+    {id:'surgeonHold', l:'Surgeon-requested hold', w:4, type:'select', opts:['','no','YES'], bad:['YES']},
+    {id:'tempInactive', l:'Temporarily inactive', w:4, type:'select', opts:['','no','YES'], bad:['YES']},
+    {id:'activeInfxn', l:'Active infection requiring decline', w:4, type:'select', opts:['','no','YES'], bad:['YES']},
+    {id:'readyStatus', l:'Marked as ready', w:4, type:'select', opts:['','ready','not ready — proceeding']},
+    {id:'gateNotes', l:'Stop-check notes', w:12, ph:'Night protocol applied — insurance in chart matches wellness check'}
+  ]
+},
+{
+  n:'01', t:'On-call ready report', triage:true, epic:'Transplant › Episode Info › Linked Visits',
+  hint:'Find this first. Its presence sets your Care Everywhere lookback window and pre-answers much of what follows.',
+  fields:[
+    {id:'ocrr', l:'OCRR present', w:4, type:'select', opts:['','yes','no']},
+    {id:'ocrrDate', l:'OCRR authored', w:4, type:'date'},
+    {id:'evalDate', l:'Transplant eval date', w:4, type:'date'},
+    {id:'lookbackCalc', l:'', w:12, type:'calc'},
+    {id:'onCallNotes', l:'Notes for on-call', w:12, type:'textarea', ph:'Anything flagged in the OCRR for the on-call team'}
+  ]
+},
+{
+  n:'02', t:'Snapshot', triage:true, epic:'Snapshot tab › "On Call" page',
+  hint:'The 20-second picture. Height, weight, and BMI live here alongside dialysis and diagnosis.',
+  fields:[
+    {id:'ptName', l:'Patient', w:5, ph:'name'},
+    {id:'mrn', l:'MRN', w:3, ph:''},
+    {id:'age', l:'Age', w:2, ph:'58'},
+    {id:'sex', l:'Sex', w:2, type:'select', opts:['','male','female']},
+    {id:'ht', l:'Height (in)', w:3, ph:'68'},
+    {id:'wt', l:'Weight (kg)', w:3, ph:'84'},
+    {id:'bmi', l:'BMI', w:3, ph:'28.1'},
+    {id:'abo', l:'Blood type', w:3, type:'select', opts:['','O','A','B','AB','A2','A2B']},
+    {id:'esrd', l:'ESRD diagnosis', w:6, ph:'diabetic nephropathy'},
+    {id:'dxType', l:'Dialysis type', w:3, type:'select', opts:['','HD','PD','pre-dialysis']},
+    {id:'dxStart', l:'Dialysis start', w:3, ph:'March 2021'},
+    {id:'dxDays', l:'Dialysis days', w:6, ph:'Mon / Wed / Fri, AM shift'},
+    {id:'pkd', l:'PKD — native nephrectomy needed', w:6, type:'select', opts:['','n/a — not polycystic','no','yes']},
+    {id:'fsgs', l:'FSGS protein result', w:6, ph:'n/a'},
+    {id:'location', l:'Patient location', w:6, ph:'Sacramento'},
+    {id:'travel', l:'Travel time to UCSF', w:3, ph:'2 hours'},
+    {id:'lastSeen', l:'Last seen by UCSF', w:3, type:'date'},
+    {id:'insurance', l:'Insurance', w:12, ph:''}
+  ]
+},
+{
+  n:'03', t:'Immunology and listing', epic:'Transplant tab + HLA antibody report',
+  hint:'Use the <b>date drawn</b> on the cPRA, not the resulted date. Do not request updated HLA before you contact the surgeon.',
+  fields:[
+    {id:'cpra', l:'cPRA', w:3, ph:'22%'},
+    {id:'cpraDate', l:'cPRA drawn', w:3, type:'date'},
+    {id:'epts', l:'EPTS', w:3, ph:'41%'},
+    {id:'unos', l:'UNOS ID', w:3, ph:''},
+    {id:'priorTx', l:'Prior transplant', w:12, ph:'none — or: 2009 DDRT, lost 2019 to chronic rejection'}
+  ]
+},
+{
+  n:'04', t:'History', epic:'OCRR or History tab',
+  hint:'Clotting disorders, diabetes, and hypertension get special attention — duration and compliance matter most when the patient is not marked ready.',
+  fields:[
+    {id:'cv', l:'Cardiovascular', type:'bank', opts:['HTN','CAD','CHF','PCI','CABG','Arrhythmia','Stroke','PVD']},
+    {id:'dm', l:'Diabetes', w:4, type:'select', opts:['','no','yes']},
+    {id:'dmYears', l:'Diabetes years', w:4, ph:'14'},
+    {id:'a1c', l:'A1c', w:4, ph:'7.1'},
+    {id:'pulm', l:'Pulmonary', type:'bank', opts:['COPD','OSA','Pulmonary HTN']},
+    {id:'other', l:'Other significant', type:'bank', opts:['Cancer','Hypercoagulable','Lupus','Vasculitis','Liver disease']},
+    {id:'pmhxOther', l:'Other history', w:12, ph:''},
+    {id:'surgHx', l:'Surgical history', w:12, type:'textarea', ph:'Prior transplants, nephrectomies, abdominal surgery, hernias'}
+  ]
+},
+{
+  n:'05', t:'Medications', epic:'OCRR or Medication tab + nephrology selection note',
+  hint:'Blood thinners first. The nephrology review note from around the selection meeting carries the heparin plan — reversal versus additional anticoagulation.',
+  fields:[
+    {id:'ac', l:'Anticoagulation', type:'bank', opts:['Eliquis','Warfarin','Xarelto','Pradaxa','Plavix','Aspirin']},
+    {id:'acLast', l:'Last dose', w:6, ph:'07/29 evening'},
+    {id:'otherMeds', l:'Other important', type:'bank', opts:['Insulin','Midodrine','Chronic steroids','Immunosuppression']},
+    {id:'heparinPlan', l:'Recommendations for time of transplant', w:12, type:'textarea', ph:'Nephrology note 05/2026 — hold apixaban, no reversal agent required'}
+  ]
+},
+{
+  n:'06', t:'Cardiac testing', epic:'Care Everywhere › Other Results / Cardiology tab',
+  hint:'All four studies in one pass. Note dates as well as results — an expired clearance is an open item, not a yes.',
+  fields:[
+    {id:'ekgDate', l:'EKG date', w:3, type:'date'},
+    {id:'ekgRes', l:'EKG result', w:9, ph:'sinus rhythm, no acute changes'},
+    {id:'echoDate', l:'Echo date', w:3, type:'date'},
+    {id:'ef', l:'EF', w:2, ph:'60%'},
+    {id:'echoRes', l:'Echo result', w:7, ph:'no significant valvular disease'},
+    {id:'cathDate', l:'Cath date', w:3, type:'date'},
+    {id:'cathRes', l:'Cath result', w:9, ph:'n/a'},
+    {id:'mpiDate', l:'Stress / MPI date', w:3, type:'date'},
+    {id:'mpiRes', l:'Stress / MPI result', w:9, ph:'no reversible ischemia'},
+    {id:'cardsClear', l:'Cardiology clearance', w:12, type:'select',
+      opts:['','current','needs repeat testing','needs MD review']}
+  ]
+},
+{
+  n:'07', t:'CT abdomen/pelvis', epic:'Care Everywhere › Media Manager',
+  hint:'The surgeon cares about <b>vasculature</b> — enough to plan which side the kidney goes. The only other thing worth reading out is a native nephrectomy recommendation in a polycystic patient.',
+  fields:[
+    {id:'ctDate', l:'Non-con CT A/P date', w:4, type:'date'},
+    {id:'ctSurgeon', l:'Reviewed by (surgeon)', w:8, ph:''},
+    {id:'ctVasc', l:'Vasculature', w:12, ph:'mild bilateral iliac calcification, both sides patent'},
+    {id:'ctRec', l:'Reviewing surgeon recommendation', w:12, type:'textarea', ph:''}
+  ]
+},
+{
+  n:'08', t:'Recent clinical status', epic:'Care Everywhere lookback window',
+  hint:'Everything above can be current and this section still stops the case. A recent transfusion is a sensitization event — check it against your cPRA draw date.',
+  fields:[
+    {id:'hosp6', l:'Hospitalized within 6 months', w:4, type:'select', opts:['','no','yes']},
+    {id:'hospReason', l:'Reason', w:8, ph:''},
+    {id:'recentInfxn', l:'Recent infection / antibiotics', w:6, ph:'none'},
+    {id:'wounds', l:'Open wounds', w:6, ph:'none'},
+    {id:'transfusion', l:'Recent transfusion', w:6, type:'select', opts:['','no','yes']},
+    {id:'dxIssues', l:'Recent dialysis issues', w:6, ph:'none — access functioning'},
+    {id:'functional', l:'Functional status', w:6, ph:'independent, ambulatory'},
+    {id:'frailty', l:'Frailty concerns', w:6, ph:'none'}
+  ]
+},
+{
+  n:'09', t:'Offer and logistics', epic:'Offer packet / DonorNet',
+  hint:'Donor detail and the two OR times. Cold ischemia is the number the surgeon is tracking against everything else you say.',
+  fields:[
+    {id:'surgeon', l:'Surgeon', w:6, ph:''},
+    {id:'coordinator', l:'Coordinator', w:6, ph:''},
+    {id:'donorType', l:'Donor type', w:4, type:'select',
+      opts:['','DBD deceased','DCD deceased','living related','living unrelated','paired exchange']},
+    {id:'donorAge', l:'Donor age', w:2, ph:'34'},
+    {id:'kdpi', l:'KDPI', w:2, ph:'28%'},
+    {id:'donorCr', l:'Terminal creatinine', w:4, ph:'1.1'},
+    {id:'cit', l:'Cold ischemia time', w:6, ph:'12 hours, projected 18 at incision'},
+    {id:'pumpBx', l:'Pump / biopsy', w:6, ph:''},
+    {id:'donorOR', l:'Donor OR time', w:6, ph:''},
+    {id:'recipOR', l:'Recipient OR time', w:6, ph:''}
+  ]
+},
+{
+  n:'10', t:'Outstanding', epic:'Your call',
+  hint:'What you need from the surgeon, and your read.',
+  fields:[
+    {id:'outstanding', l:'Outstanding', type:'bank',
+      opts:['Updated HLA needed','Repeat imaging','Repeat cardiac testing','Financial follow-up',
+            'Hospital records pending','Dialysis records pending','Surgeon review needed','Nephrology review needed']},
+    {id:'openItems', l:'Other open items', w:12, type:'textarea', ph:'One per line'},
+    {id:'bottomLine', l:'Coordinator assessment', w:12, type:'textarea', ph:'Your one-sentence read.'}
+  ]
+}
+];
+
+/* Presentation order — what the surgeon wants, in the order they want it */
+const SCRIPT = [
+  { label:'Patient', ids:true, lines:[
+    'This is {ptName}, MRN {mrn}.',
+    'A {age}-year-old {sex} with end-stage renal disease from {esrd}, blood type {abo}.',
+    'On {dxType} since {dxStart}, {dxDays}. BMI {bmi}.',
+    'Prior transplant history: {priorTx}. Located in {location}, about {travel} out.'
+  ]},
+  { label:'Offer', optional:true, keys:['donorType','donorAge','kdpi','donorCr','cit','pumpBx'], lines:[
+    'The offer is a {donorType} donor, age {donorAge}, KDPI {kdpi}, terminal creatinine {donorCr}.',
+    'Cold ischemia {cit}. Pump and biopsy: {pumpBx}.',
+    'Donor OR {donorOR}, recipient OR {recipOR}.'
+  ]},
+  { label:'Readiness', lines:[
+    'Patient is {readyStatus}. Financial clearance {financial}. {gateNotes}'
+  ]},
+  { label:'Immunology', lines:[
+    'cPRA is {cpra}, drawn {cpraDate}. EPTS {epts}.'
+  ]},
+  { label:'Cardiac', lines:[
+    'Echo {echoDate}: EF {ef}, {echoRes}.',
+    'Stress or MPI {mpiDate}: {mpiRes}. Cath {cathDate}: {cathRes}.',
+    'Cardiology clearance is {cardsClear}.'
+  ]},
+  { label:'Vasculature and surgical', lines:[
+    'Non-contrast CT from {ctDate}, reviewed by {ctSurgeon}. Vasculature: {ctVasc}.',
+    'Recommendation: {ctRec}.',
+    'Surgical history: {surgHx}. Polycystic nephrectomy: {pkd}.'
+  ]},
+  { label:'History', lines:[
+    'Cardiovascular: {cv}. Diabetes {dm}, {dmYears} years, A1c {a1c}.',
+    'Pulmonary: {pulm}. Other: {other}. {pmhxOther}'
+  ]},
+  { label:'Medications', lines:[
+    'Anticoagulation: {ac}, last dose {acLast}. Other: {otherMeds}.',
+    'Plan for time of transplant: {heparinPlan}.'
+  ]},
+  { label:'Recent status', lines:[
+    'Hospitalized within six months: {hosp6}. {hospReason}',
+    'Recent infection: {recentInfxn}. Open wounds: {wounds}. Recent transfusion: {transfusion}.',
+    'Dialysis issues: {dxIssues}. Functional status {functional}, frailty {frailty}.'
+  ]},
+  { label:'Bottom line', optional:true, keys:['bottomLine'], lines:['{bottomLine}'] }
+];
+
+const STOPS = [
+  {id:'doNotOffer', bad:'PRESENT', msg:'"Do Not Offer Organs" alert is present — do not proceed with transplant.'},
+  {id:'surgeonHold', bad:'YES',    msg:'Surgeon-requested hold in place.'},
+  {id:'tempInactive', bad:'YES',   msg:'Patient is temporarily inactive.'},
+  {id:'activeInfxn', bad:'YES',    msg:'Active infection requiring decline.'},
+  {id:'financial', bad:'not cleared', msg:'Financial clearance not obtained.'}
+];
+
+const ID_FIELDS = ['ptName','mrn'];
+const LABELS = {};
+const BANKS = {};
+SECTIONS.forEach(s => s.fields.forEach(f => {
+  LABELS[f.id] = f.l ? f.l.toLowerCase() : f.id;
+  if (f.type === 'bank') BANKS[f.id] = f.opts;
+}));
+
+const state = {};
+
+/* ---------- build ---------- */
+const capture = document.getElementById('capture');
+
+SECTIONS.forEach((sec, i) => {
+  const el = document.createElement('section');
+  el.className = 'sec';
+  el.dataset.open = i === 0 ? 'true' : 'false';
+  if (sec.gate) el.dataset.gate = 'true';
+  if (sec.triage) el.dataset.triage = 'true';
+
+  const fieldsHTML = sec.fields.map(f => {
+    if (f.type === 'bank'){
+      const chips = f.opts.map((o,ix) =>
+        `<label class="chip"><input type="checkbox" data-bank="${f.id}" value="${o}" id="${f.id}_${ix}"><span>${o}</span></label>`
+      ).join('');
+      return `<div class="bank"><div class="bank-t">${f.l}</div><div class="chips">${chips}</div></div>`;
+    }
+    if (f.type === 'calc'){
+      return `<div class="calc" id="calc_${f.id}">Lookback window appears once the OCRR question is answered.</div>`;
+    }
+    let control;
+    const common = `id="${f.id}" data-id="${f.id}" autocomplete="off" spellcheck="false"`;
+    if (f.type === 'select'){
+      control = `<select ${common}>` + f.opts.map(o => `<option value="${o}">${o || '—'}</option>`).join('') + `</select>`;
+    } else if (f.type === 'textarea'){
+      control = `<textarea ${common} placeholder="${f.ph || ''}"></textarea>`;
+    } else if (f.type === 'date'){
+      control = `<input type="date" ${common}>`;
+    } else {
+      control = `<input type="text" ${common} placeholder="${f.ph || ''}" autocorrect="off">`;
+    }
+    const mw = f.w <= 3 ? 6 : 12;
+    return `<div class="f" style="--w:${f.w};--mw:${mw}"><label for="${f.id}">${f.l}</label>${control}</div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <button class="sec-head" type="button" aria-expanded="${i===0}">
+      <span class="sec-n">${sec.n}</span>
+      <span class="sec-titles"><span class="sec-t">${sec.t}</span><span class="sec-epic">${sec.epic}</span></span>
+      <span class="tick" data-tick="${sec.n}">0</span>
+      <span class="chev">&#9656;</span>
+    </button>
+    <div class="sec-body">
+      <p class="sec-hint">${sec.hint}</p>
+      <div class="grid">${fieldsHTML}</div>
+    </div>`;
+
+  el.querySelector('.sec-head').addEventListener('click', function(){
+    const open = el.dataset.open === 'true';
+    el.dataset.open = open ? 'false' : 'true';
+    this.setAttribute('aria-expanded', String(!open));
+  });
+  capture.appendChild(el);
+});
+
+const scopeBar = document.createElement('div');
+scopeBar.className = 'scopebar';
+scopeBar.innerHTML = `<div class="scopetext" id="scopeText"></div>
+  <button class="btn ghost" id="scopeBtn" type="button">Show all sections</button>`;
+capture.appendChild(scopeBar);
+
+document.body.dataset.scope = 'triage';
+const scopeBtn = document.getElementById('scopeBtn');
+const scopeText = document.getElementById('scopeText');
+function syncScope(){
+  const triage = document.body.dataset.scope === 'triage';
+  scopeText.textContent = triage
+    ? 'Triage only — stop check, ready report, snapshot. Enough to decide whether to keep going.'
+    : 'Full review — all eleven sections.';
+  scopeBtn.textContent = triage ? 'Show all sections' : 'Back to triage';
+}
+scopeBtn.addEventListener('click', () => {
+  document.body.dataset.scope = document.body.dataset.scope === 'triage' ? 'full' : 'triage';
+  syncScope();
+  window.scrollTo(0, 0);
+});
+syncScope();
+
+capture.addEventListener('input', onChange);
+capture.addEventListener('change', onChange);
+function onChange(e){
+  const t = e.target;
+  if (t.dataset.bank){
+    const bank = t.dataset.bank;
+    const picked = Array.from(document.querySelectorAll(`[data-bank="${bank}"]:checked`)).map(c => c.value);
+    state[bank] = picked.join(', ');
+  } else if (t.dataset.id){
+    state[t.dataset.id] = t.value.trim();
+    if (t.tagName === 'SELECT'){
+      const stop = STOPS.find(s => s.id === t.dataset.id);
+      t.dataset.bad = String(!!stop && t.value === stop.bad);
+    }
+  } else return;
+  render();
+}
+
+/* ---------- render ---------- */
+const scriptEl = document.getElementById('script');
+const openListEl = document.getElementById('openList');
+const stopZone = document.getElementById('stopZone');
+const fillMetaEl = document.getElementById('fillMeta');
+const idToggle = document.getElementById('idToggle');
+const checkpointEl = document.getElementById('checkpoint');
+let currentFill = 0, lastCopiedFill = 0;
+const CHECKPOINT_AT = 8;
+idToggle.addEventListener('change', render);
+
+function pretty(v){
+  if (!v) return v;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : v;
+}
+
+function fillLine(tpl){
+  let anyFilled = false;
+  const html = tpl.replace(/\{(\w+)\}/g, (m,key) => {
+    const v = state[key];
+    if (v){ anyFilled = true; return `<span class="v">${escapeHtml(pretty(v))}</span>`; }
+    return `<span class="g">${LABELS[key] || key}</span>`;
+  });
+  const plain = tpl.replace(/\{(\w+)\}/g, (m,key) => state[key] ? pretty(state[key]) : `[${LABELS[key] || key}]`);
+  return {html, plain, anyFilled};
+}
+
+function render(){
+  let filled = 0;
+  SECTIONS.forEach(sec => {
+    const n = sec.fields.filter(f => f.type !== 'calc' && state[f.id]).length;
+    const cap = sec.fields.filter(f => f.type !== 'calc').length;
+    filled += n;
+    const tick = document.querySelector(`[data-tick="${sec.n}"]`);
+    tick.textContent = `${n}/${cap}`;
+    tick.dataset.full = String(n === cap);
+  });
+  currentFill = filled;
+  fillMetaEl.textContent = `${filled} captured`;
+  navBadge.textContent = filled;
+
+  const uncopied = Math.max(0, filled - lastCopiedFill);
+  checkpointEl.innerHTML = uncopied >= CHECKPOINT_AT
+    ? `<div class="checkbar"><div><span class="eyebrow">Checkpoint</span>
+       <p>${uncopied} fields entered since your last copy. Copy now so a dropped tab does not cost you the review.</p></div>
+       <button class="btn js-copy" type="button">Copy</button></div>`
+    : '';
+
+  // lookback rule from the SOP
+  const calc = document.getElementById('calc_lookbackCalc');
+  if (calc){
+    if (state.ocrr === 'yes' && state.ocrrDate){
+      const oneYr = new Date(); oneYr.setFullYear(oneYr.getFullYear() - 1);
+      const ocrrD = new Date(state.ocrrDate + 'T00:00:00');
+      const start = ocrrD < oneYr ? ocrrD : oneYr;
+      calc.textContent = `Care Everywhere lookback: back to ${start.toLocaleDateString()} (OCRR date or one year, whichever reaches further).`;
+    } else if (state.ocrr === 'no' && state.evalDate){
+      calc.textContent = `Care Everywhere lookback: back to ${pretty(state.evalDate)} — the transplant evaluation date.`;
+    } else if (state.ocrr === 'no'){
+      calc.textContent = 'No OCRR — lookback runs to the transplant evaluation date. Enter it above.';
+    } else {
+      calc.textContent = 'Lookback window appears once the OCRR question is answered.';
+    }
+  }
+
+  // stops
+  const tripped = STOPS.filter(s => state[s.id] === s.bad);
+  if (tripped.length){ navDot.dataset.on = 'true'; navDot.dataset.kind = 'stop'; }
+  else if (uncopied >= CHECKPOINT_AT){ navDot.dataset.on = 'true'; navDot.dataset.kind = 'copy'; }
+  else { navDot.dataset.on = 'false'; }
+  stopZone.innerHTML = tripped.length
+    ? `<div class="stopbar"><div class="eyebrow">Stop — tell the surgeon first</div><ul>${
+        tripped.map(s => `<li>${s.msg}</li>`).join('')}</ul></div>`
+    : '';
+
+  // script
+  if (filled === 0){
+    scriptEl.innerHTML = `<div class="empty-state">The script assembles here as you capture. Missing values appear greyed inside the sentence they belong to, so you can see what is still open before you pick up the phone.</div>`;
+  } else {
+    let out = '';
+    SCRIPT.forEach(block => {
+      if (block.optional && !block.keys.some(k => state[k])) return;
+      if (block.ids && !idToggle.checked){
+        // identifier line still displays on screen; excluded from copy only
+      }
+      const lines = block.lines.map(fillLine).filter(l => l.anyFilled || !block.optional);
+      if (!lines.length) return;
+      out += `<div class="blk"><span class="lbl">${block.label}</span>`;
+      lines.forEach(l => out += `<p>${l.html}</p>`);
+      out += `</div>`;
+    });
+    scriptEl.innerHTML = out;
+  }
+
+  // open items
+  const auto = [];
+  if (state.cardsClear && state.cardsClear !== 'current') auto.push('Cardiac: ' + state.cardsClear);
+  if (state.transfusion === 'yes') auto.push('Recent transfusion — confirm cPRA draw date is after the transfusion');
+  if (state.ocrr === 'no') auto.push('No on-call ready report — full lookback to evaluation date');
+  if (state.outstanding) state.outstanding.split(', ').forEach(o => auto.push(o));
+  const manual = (state.openItems || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const all = auto.concat(manual);
+  openListEl.innerHTML = all.length
+    ? `<ul>${all.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`
+    : `<div class="clear">Nothing flagged.</div>`;
+}
+
+function plainScript(){
+  let out = '';
+  const tripped = STOPS.filter(s => state[s.id] === s.bad);
+  if (tripped.length) out += 'STOP\n' + tripped.map(s => '- ' + s.msg).join('\n') + '\n\n';
+  SCRIPT.forEach(block => {
+    if (block.optional && !block.keys.some(k => state[k])) return;
+    let lines = block.lines;
+    if (block.ids && !idToggle.checked){
+      lines = lines.filter(l => !ID_FIELDS.some(id => l.includes('{' + id + '}')));
+    }
+    const built = lines.map(fillLine).filter(l => l.anyFilled || !block.optional);
+    if (!built.length) return;
+    out += block.label.toUpperCase() + '\n';
+    built.forEach(l => out += l.plain + '\n');
+    out += '\n';
+  });
+  const items = openListEl.querySelectorAll('li');
+  if (items.length) out += 'OPEN ITEMS\n' + Array.from(items).map(li => '- ' + li.textContent).join('\n') + '\n';
+  return out.trim();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- 60-minute clock ---------- */
+let clockEnd = null, clockTimer = null;
+const clockEl = document.getElementById('clock');
+const clockFace = document.getElementById('clockFace');
+const clockBtn = document.getElementById('clockBtn');
+
+clockBtn.addEventListener('click', () => {
+  if (clockTimer){
+    clearInterval(clockTimer); clockTimer = null; clockEnd = null;
+    clockEl.dataset.state = 'idle'; clockFace.textContent = '60:00'; clockBtn.textContent = 'Start';
+    return;
+  }
+  clockEnd = Date.now() + 60*60*1000;
+  clockBtn.textContent = 'Reset';
+  tickClock();
+  clockTimer = setInterval(tickClock, 1000);
+});
+
+function tickClock(){
+  const ms = clockEnd - Date.now();
+  const over = ms < 0;
+  const abs = Math.abs(ms);
+  const m = Math.floor(abs/60000), s = Math.floor((abs%60000)/1000);
+  clockFace.textContent = (over ? '+' : '') + m + ':' + String(s).padStart(2,'0');
+  clockEl.dataset.state = over ? 'over' : (ms < 15*60*1000 ? 'warn' : 'run');
+}
+
+/* ---------- guard against losing an in-progress review ----------
+   Fires on refresh, tab close, or navigating away, on any desktop
+   browser. Does not fire on iOS tab discard — nothing can catch that. */
+window.addEventListener('beforeunload', e => {
+  if (Object.values(state).some(v => v)){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+/* ---------- mobile view switch ---------- */
+document.body.dataset.view = 'capture';
+const navBadge = document.getElementById('navBadge');
+const navDot = document.getElementById('navDot');
+document.querySelectorAll('.mobilenav button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.body.dataset.view = b.dataset.view;
+    window.scrollTo(0, 0);
+  });
+});
+
+/* ---------- appearance ---------- */
+const themeBtn = document.getElementById('themeBtn');
+const darkMQ = window.matchMedia('(prefers-color-scheme:dark)');
+function effectiveTheme(){
+  return document.documentElement.getAttribute('data-theme') || (darkMQ.matches ? 'dark' : 'light');
+}
+function syncThemeBtn(){ themeBtn.textContent = effectiveTheme() === 'dark' ? 'Light' : 'Dark'; }
+themeBtn.addEventListener('click', () => {
+  document.documentElement.setAttribute('data-theme', effectiveTheme() === 'dark' ? 'light' : 'dark');
+  syncThemeBtn();
+});
+darkMQ.addEventListener('change', syncThemeBtn);
+syncThemeBtn();
+
+/* ---------- actions ---------- */
+function doCopy(btn){
+  const text = plainScript();
+  const done = () => {
+    lastCopiedFill = currentFill;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = btn.dataset.label; }, 1400);
+    render();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+document.getElementById('copyBtn').addEventListener('click', function(){ doCopy(this); });
+checkpointEl.addEventListener('click', e => {
+  if (e.target.classList.contains('js-copy')) doCopy(e.target);
+});
+function fallbackCopy(text, cb){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e){}
+  document.body.removeChild(ta);
+}
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('expandAll').addEventListener('click', function(){
+  const secs = document.querySelectorAll('.sec');
+  const anyClosed = Array.from(secs).some(s => s.dataset.open === 'false');
+  secs.forEach(s => { s.dataset.open = String(anyClosed);
+    s.querySelector('.sec-head').setAttribute('aria-expanded', String(anyClosed)); });
+  this.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+});
+document.getElementById('resetAll').addEventListener('click', () => {
+  Object.keys(state).forEach(k => delete state[k]);
+  document.querySelectorAll('[data-id]').forEach(el => { el.value=''; el.dataset.bad='false'; });
+  document.querySelectorAll('[data-bank]').forEach(el => el.checked = false);
+  lastCopiedFill = 0;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
